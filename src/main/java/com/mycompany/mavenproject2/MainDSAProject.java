@@ -24,7 +24,37 @@ public class MainDSAProject {
         return new Student(id, name, marks);
     }
 
+    // ---------- Thêm hàm test thuật toán ----------
+    static void runTests() {
+        System.out.println("\n=== Running automated tests ===");
+        StudentList sl = new StudentList(10);
+        sl.add(new Student("S1", "Alice", 7.0));
+        sl.add(new Student("S2", "Bob", 5.5));
+        sl.add(new Student("S3", "Charlie", 9.0));
+
+        // Kiểm tra thêm sinh viên
+        assert sl.size == 3 : "Add failed";
+
+        // Kiểm tra tìm kiếm sinh viên theo ID
+        int idx = sl.searchByIdLinear("S2");
+        assert idx == 1 : "Search by ID failed";
+
+        // Cập nhật điểm và rank của sinh viên
+        sl.list[idx].marks = 8.0;
+        sl.list[idx].updateRank();
+        assert sl.list[idx].rank.equals("Very Good") : "Update rank failed";
+
+        // Xóa sinh viên
+        sl.delete("S1");
+        assert sl.size == 2 : "Delete failed";
+
+        System.out.println("All tests passed.");
+    }
+
     public static void main(String[] args) {
+        // Gọi test thuật toán tự động
+        runTests(); // <-- Đây là chỗ test thuật toán
+
         Scanner sc = new Scanner(System.in);
         StudentList studentList = new StudentList(50);
 
@@ -56,19 +86,32 @@ public class MainDSAProject {
 
             switch (choice) {
                 case 1:
-                    sc.nextLine();
-                    System.out.print("Nhập ID: ");
-                    String id = sc.nextLine();
+                    sc.nextLine();  // Đảm bảo đọc được dòng tiếp theo
+
+                    // Kiểm tra ID hợp lệ
+                    String id = "";
+                    while (true) {
+                        System.out.print("Nhập ID: ");
+                        id = sc.nextLine();
+                        if (id.matches("S\\d{3}")) {
+                            break;
+                        } else {
+                            System.out.println("Lỗi: ID phải có dạng Sxxx (với xxx là 3 chữ số).");
+                        }
+                    }
+
+                    // Kiểm tra tên hợp lệ
                     System.out.print("Nhập tên: ");
                     String name = sc.nextLine();
 
+                    // Kiểm tra điểm hợp lệ
                     double marks = -1;
-                    while (true) { // Xử lý lỗi nhập điểm
+                    while (true) {
                         System.out.print("Nhập điểm: ");
                         try {
                             marks = sc.nextDouble();
                             if (marks < 0 || marks > 10) {
-                                System.out.println("Điểm phải từ 0 đến 10.");
+                                System.out.println("Lỗi: Điểm phải từ 0 đến 10.");
                                 continue;
                             }
                             break;
@@ -78,8 +121,12 @@ public class MainDSAProject {
                         }
                     }
 
+                    // Tạo đối tượng sinh viên và thêm vào danh sách
                     Student student = new Student(id, name, marks);
-                    studentList.add(student);
+                    boolean added = studentList.add(student);
+                    if (added) {
+                        System.out.println("Sinh viên đã được thêm vào danh sách.");
+                    }
                     break;
 
                 case 2:
